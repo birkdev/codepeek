@@ -87,4 +87,4 @@ delphi       pas
 fortran      f f90 f95
 ada          ada adb ads
 
-plaintext    srt ass ssa vtt lock
+plaintext    srt ass ssa vtt lock license

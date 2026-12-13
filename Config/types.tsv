@@ -52,6 +52,7 @@ net.contentnetwork.codepeek.http	own	http	public.source-code
 net.contentnetwork.codepeek.kt	own	kt	public.source-code
 net.contentnetwork.codepeek.kts	own	kts	public.source-code
 net.contentnetwork.codepeek.lha	own	lha	public.data,public.archive
+net.contentnetwork.codepeek.license	own	license	public.source-code
 net.contentnetwork.codepeek.lock	own	lock	public.source-code
 net.contentnetwork.codepeek.lz4	own	lz4	public.data,public.archive
 net.contentnetwork.codepeek.lzh	own	lzh	public.data,public.archive
