@@ -2,22 +2,24 @@ import Foundation
 import UniformTypeIdentifiers
 
 // Works out which uniform type identifier this Mac gives every extension in
-// Config/languages.txt and writes Config/types.tsv. Quick Look only hands a file
-// to an extension that lists the file's exact type, so each one must be named.
+// Config/languages.txt and Config/archives.txt, and writes Config/types.tsv.
+// Quick Look only hands a file to an extension that lists the file's exact type,
+// so each one must be named.
 //
 //   system  declared by macOS itself; just claim it
 //   import  declared by some other app; claim it and re-declare it, so the type
 //           survives that app being removed
 //   own     no type at all (macOS makes up a "dyn." one, which cannot be
-//           claimed); declare our own
+//           claimed); declare one
 //
-// usage: probe-types <languages.txt> <type id prefix> <types.tsv>
+// usage: probe-types <type id prefix> <types.tsv> <languages.txt> <archives.txt>
 
 let args = CommandLine.arguments
-guard args.count == 4 else {
-    FileHandle.standardError.write(Data("usage: probe-types <languages.txt> <type id prefix> <types.tsv>\n".utf8))
+guard args.count == 5 else {
+    FileHandle.standardError.write(Data("usage: probe-types <type id prefix> <types.tsv> <languages.txt> <archives.txt>\n".utf8))
     exit(2)
 }
+let prefix = args[1]
 
 /// Types we never take over: macOS or another extension already previews them properly.
 let refused: Set<String> = [
@@ -43,7 +45,9 @@ func systemTypes() throws -> Set<String> {
         if line.hasPrefix("-----") {
             fromSystem = false
         } else if line.hasPrefix("bundle:") {
-            fromSystem = line.dropFirst("bundle:".count).drop(while: { $0 == " " }).hasPrefix("CoreTypes")
+            // CoreTypes is the system's own catalogue; DiskImageMounter is the system service behind disk images.
+            let bundle = line.dropFirst("bundle:".count).drop(while: { $0 == " " })
+            fromSystem = bundle.hasPrefix("CoreTypes") || bundle.hasPrefix("DiskImageMounter")
         } else if fromSystem, line.hasPrefix("uti:") {
             result.insert(String(line.dropFirst("uti:".count).drop(while: { $0 == " " })))
         }
@@ -51,9 +55,27 @@ func systemTypes() throws -> Set<String> {
     return result
 }
 
-var extensions: [String] = []
-for line in try String(contentsOfFile: args[1], encoding: .utf8).split(separator: "\n") {
-    extensions += line.prefix { $0 != "#" }.split(separator: " ").dropFirst().map { $0.lowercased() }
+/// Non-comment lines of a config file, split into words.
+func lines(_ path: String) throws -> [[String]] {
+    try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n")
+        .map { $0.prefix { $0 != "#" }.split(separator: " ").map(String.init) }
+        .filter { !$0.isEmpty }
+}
+
+struct Wanted {
+    let ext: String
+    /// What a type we have to declare for this extension conforms to.
+    let conformsTo: String
+    /// Identifier to declare when macOS has none, instead of one under our prefix.
+    var conventional: String?
+}
+
+var wanted: [Wanted] = []
+for line in try lines(args[3]) {
+    wanted += line.dropFirst().map { Wanted(ext: $0.lowercased(), conformsTo: "public.source-code") }
+}
+for line in try lines(args[4]) {
+    wanted.append(Wanted(ext: line[0], conformsTo: "public.data,public.archive", conventional: line.count > 1 ? line[1] : nil))
 }
 
 let system = try systemTypes()
@@ -63,40 +85,41 @@ guard system.contains("public.plain-text") else {
 }
 
 var order: [String] = []
-var rows: [String: (kind: String, extensions: [String])] = [:]
-for ext in extensions {
-    let type = UTType(filenameExtension: ext)
+var rows: [String: (kind: String, extensions: [String], conformsTo: String)] = [:]
+for item in wanted {
+    let type = UTType(filenameExtension: item.ext)
     let (identifier, kind): (String, String)
     if let type, !type.identifier.hasPrefix("dyn.") {
         if refused.contains(type.identifier) {
-            FileHandle.standardError.write(Data("skipped .\(ext): it is \(type.identifier), which is left alone\n".utf8))
+            FileHandle.standardError.write(Data("skipped .\(item.ext): it is \(type.identifier), which is left alone\n".utf8))
             continue
         }
-        // Our own declarations from an earlier install show up here too; keep them "own".
         identifier = type.identifier
+        // Our own declarations from an earlier install show up here too; keep them "own".
+        let isOurs = identifier.hasPrefix(prefix + ".") || identifier == item.conventional
         // Apple's own apps (Xcode, Terminal) declare a few com.apple types; those are safe to lean on.
         let isSystem = system.contains(identifier) || identifier.hasPrefix("com.apple.")
-        kind = identifier.hasPrefix(args[2] + ".") ? "own" : isSystem ? "system" : "import"
+        kind = isOurs ? "own" : isSystem ? "system" : "import"
     } else {
-        identifier = "\(args[2]).\(ext)"
+        identifier = item.conventional ?? "\(prefix).\(item.ext.lowercased())"
         kind = "own"
     }
     if rows[identifier] == nil { order.append(identifier) }
-    rows[identifier, default: (kind, [])].extensions.append(ext)
+    rows[identifier, default: (kind, [], item.conformsTo)].extensions.append(item.ext)
 }
 
 // Files with no extension have no type beyond these two. Claiming them only catches
 // files whose type is exactly this; anything with a more specific type is unaffected.
 for generic in ["public.data", "public.unix-executable"] {
     order.append(generic)
-    rows[generic] = ("system", [])
+    rows[generic] = ("system", [], "")
 }
 
-var output = "# Generated by scripts/probe-types.swift from Config/languages.txt. Regenerate with ./build.sh types\n"
+var output = "# Generated by scripts/probe-types.swift from Config/languages.txt and Config/archives.txt.\n# Regenerate with ./build.sh types\n"
 for identifier in order.sorted() {
     let row = rows[identifier]!
-    output += "\(identifier)\t\(row.kind)\t\(row.extensions.joined(separator: ","))\n"
+    output += "\(identifier)\t\(row.kind)\t\(row.extensions.joined(separator: ","))\t\(row.conformsTo)\n"
 }
-try output.write(toFile: args[3], atomically: true, encoding: .utf8)
+try output.write(toFile: args[2], atomically: true, encoding: .utf8)
 let counts = Dictionary(grouping: rows.values, by: \.kind).mapValues(\.count)
-print("\(extensions.count) extensions -> \(rows.count) types (\(counts["system"] ?? 0) system, \(counts["import"] ?? 0) import, \(counts["own"] ?? 0) own)")
+print("\(wanted.count) extensions -> \(rows.count) types (\(counts["system"] ?? 0) system, \(counts["import"] ?? 0) import, \(counts["own"] ?? 0) own)")

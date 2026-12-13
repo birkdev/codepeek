@@ -1,0 +1,47 @@
+# Archive extensions whose contents are listed instead of shown as text, one per
+# line. The format is detected from the file itself (by the libarchive that ships
+# with macOS), so this list only decides which files are handed to the extension.
+#
+# An optional second word is the conventional type identifier to declare when
+# macOS has none for the extension, so the file keeps its type if another app
+# later declares the same one.
+
+zip
+rar    com.rarlab.rar-archive
+7z
+tar
+tgz
+taz
+tbz
+tbz2
+txz
+tzst
+gz
+bz2
+xz
+zst
+lz4
+lzma
+Z
+cpio
+iso
+cab
+lha
+lzh
+xar
+deb
+rpm
+
+# zip under another name
+jar
+war
+ear
+apk
+ipa
+xpi
+whl
+nupkg
+vsix
+cbz
+cbr
+cb7

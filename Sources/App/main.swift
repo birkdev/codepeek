@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let title = NSTextField(labelWithString: "\(name) \(version)")
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         let body = NSTextField(wrappingLabelWithString:
-            "Syntax-highlighted Quick Look previews for source code. Select a file in Finder and press Space.\n\n"
+            "Quick Look previews for source code, with syntax highlighting, and for archives, as a list of what is inside. Select a file in Finder and press Space.\n\n"
             + "Nothing to configure here. The extension can be switched off in System Settings under Extensions, Quick Look.")
         body.textColor = .secondaryLabelColor
         body.preferredMaxLayoutWidth = 360
@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         stack.spacing = 10
         stack.edgeInsets = NSEdgeInsets(top: 24, left: 28, bottom: 28, right: 28)
 
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 416, height: 170),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 416, height: 186),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.title = name
         window.contentView = stack

@@ -4,7 +4,7 @@
 #   ./build.sh            build into .build/
 #   ./build.sh install    build, copy to /Applications, register the extension
 #   ./build.sh types      re-detect file types (after editing Config/languages.txt
-#                         this happens by itself)
+#                         or Config/archives.txt this happens by itself)
 #   ./build.sh render <file> <out.png> [dark|light]   render a preview to an image
 #   ./build.sh uninstall  remove the installed app
 set -euo pipefail
@@ -22,24 +22,28 @@ INSTALLED=/Applications/$NAME.app
 TARGET="$(uname -m)-apple-macos$MIN_OS"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 SWIFTC=(xcrun swiftc -O -swift-version 5 -target $TARGET)
+# Core reads archives through the system libarchive; Sources/CArchive declares its API.
+CORE=(-I Sources/CArchive Sources/Core/*.swift)
 
 cd "$ROOT"
 
 probe_types() {
   mkdir -p "$BUILD"
   $SWIFTC scripts/probe-types.swift -o "$BUILD/probe-types"
-  "$BUILD/probe-types" Config/languages.txt $BUNDLE_ID Config/types.tsv
+  "$BUILD/probe-types" $BUNDLE_ID Config/types.tsv Config/languages.txt Config/archives.txt
 }
 
 stage_resources() {
   rm -rf "$BUILD/resources"
   mkdir -p "$BUILD/resources"
   cp Resources/highlight.bundle.js Resources/tokenize.js Resources/highlight.LICENSE \
-    Config/languages.txt Config/filenames.txt "$BUILD/resources/"
+    Config/languages.txt Config/filenames.txt Config/archives.txt "$BUILD/resources/"
 }
 
 build() {
-  if [[ ! -f Config/types.tsv || Config/languages.txt -nt Config/types.tsv ]]; then probe_types; fi
+  if [[ ! -f Config/types.tsv || Config/languages.txt -nt Config/types.tsv || Config/archives.txt -nt Config/types.tsv ]]; then
+    probe_types
+  fi
   stage_resources
 
   rm -rf "$APP"
@@ -52,7 +56,7 @@ build() {
   # An app extension has no main(); the system's NSExtensionMain is the entry point.
   $SWIFTC -module-name ${NAME}Preview -parse-as-library -application-extension \
     -Xlinker -e -Xlinker _NSExtensionMain \
-    Sources/Core/*.swift Sources/Extension/*.swift -o "$APPEX/Contents/MacOS/${NAME}Preview"
+    $CORE Sources/Extension/*.swift -o "$APPEX/Contents/MacOS/${NAME}Preview"
 
   # Sign with a real identity when there is one (stable across rebuilds), else ad hoc.
   local identity=${SIGN_ID:-$(security find-identity -v -p codesigning 2>/dev/null | awk '/^ *1\)/ {print $2}')}
@@ -82,7 +86,7 @@ case ${1:-build} in
   types) probe_types ;;
   render)
     stage_resources
-    $SWIFTC -parse-as-library Sources/Core/*.swift Tools/render.swift -o "$BUILD/render"
+    $SWIFTC -parse-as-library $CORE Tools/render.swift -o "$BUILD/render"
     "$BUILD/render" "$BUILD/resources" "${@:2}"
     ;;
   uninstall)

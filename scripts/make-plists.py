@@ -13,14 +13,14 @@ for line in open(types_path, encoding="utf-8"):
     line = line.rstrip("\n")
     if not line or line.startswith("#"):
         continue
-    identifier, kind, extensions = line.split("\t")
+    identifier, kind, extensions, conforms_to = line.split("\t")
     extensions = extensions.split(",")
     claimed.append(identifier)
     if kind in ("import", "own"):
         declared.append({
             "UTTypeIdentifier": identifier,
             "UTTypeDescription": extensions[0].upper() + " file",
-            "UTTypeConformsTo": ["public.source-code"],
+            "UTTypeConformsTo": conforms_to.split(","),
             "UTTypeTagSpecification": {"public.filename-extension": extensions},
         })
 
