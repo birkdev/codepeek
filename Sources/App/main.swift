@@ -3,6 +3,12 @@ import AppKit
 // The app exists to carry the Quick Look extension and the file type declarations.
 // Opening it only shows what it is.
 
+// build.sh opens the app like this once after installing. Until an app has been
+// launched, macOS ranks its file type declarations below every launched app's, so
+// another app's declaration for the same extension would win. There is nothing to
+// show for that launch.
+if CommandLine.arguments.contains("--register") { exit(0) }
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var window: NSWindow?
 

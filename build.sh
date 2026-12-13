@@ -3,7 +3,7 @@
 #
 #   ./build.sh            build into .build/
 #   ./build.sh install    re-detect file types, build, copy to /Applications,
-#                         register the extension
+#                         register the extension, launch the app once (hidden)
 #   ./build.sh types      re-detect file types only (a plain build does it too
 #                         when Config/languages.txt or Config/archives.txt changed)
 #   ./build.sh render <file> <out.png> [dark|light]   render a preview to an image
@@ -86,6 +86,9 @@ install() {
   $LSREGISTER -f "$INSTALLED"
   pluginkit -a "$INSTALLED/Contents/PlugIns/${NAME}Preview.appex"
   pluginkit -e use -i $BUNDLE_ID.preview
+  # macOS only gives an app's type declarations full standing once the app has been
+  # launched. Do that here, hidden; with --register the app exits immediately.
+  open -g -j "$INSTALLED" --args --register
   qlmanage -r >/dev/null 2>&1 || true
   print "installed $INSTALLED"
 }
