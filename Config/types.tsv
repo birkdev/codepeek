@@ -178,7 +178,6 @@ public.swift-source	system	swift	public.source-code
 public.tar-archive	system	tar	public.data,public.archive
 public.tar-bzip2-archive	system	tbz,tbz2	public.data,public.archive
 public.toml	import	toml,cfg	public.source-code
-public.tsx	other	tsx	
 public.typescript	import	cts	public.source-code
 public.unix-executable	system		
 public.xml	system	xml	public.source-code

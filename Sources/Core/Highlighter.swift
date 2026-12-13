@@ -15,7 +15,7 @@ final class Highlighter {
 
     init?(resources: URL) {
         guard let context = JSContext() else { return nil }
-        for name in ["highlight.bundle.js", "tokenize.js"] {
+        for name in ["highlight.bundle.js", "grammars.js", "tokenize.js"] {
             let url = resources.appendingPathComponent(name)
             guard let source = try? String(contentsOf: url, encoding: .utf8) else { return nil }
             context.evaluateScript(source, withSourceURL: url)

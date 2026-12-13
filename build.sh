@@ -36,8 +36,7 @@ probe_types() {
 stage_resources() {
   rm -rf "$BUILD/resources"
   mkdir -p "$BUILD/resources"
-  cp Resources/highlight.bundle.js Resources/tokenize.js Resources/highlight.LICENSE \
-    Config/languages.txt Config/filenames.txt Config/archives.txt "$BUILD/resources/"
+  cp Resources/*.js Resources/*.LICENSE Config/languages.txt Config/filenames.txt Config/archives.txt "$BUILD/resources/"
 }
 
 build() {

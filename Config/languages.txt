@@ -3,15 +3,19 @@
 # extension's supported types, and the extension reads it to pick a grammar.
 # Add an extension, run ./build.sh install, done.
 #
-# Where highlight.js has no grammar (zig, hcl, fish, gdscript, vue/svelte) the
-# nearest relative is used: close enough for keywords, strings and comments.
+# Most grammars come with highlight.js. zig is a third-party one bundled by
+# scripts/update-hljs.sh; hcl, vue, svelte, astro and ignore are written for this
+# project in Resources/grammars.js. Where there is no grammar at all (fish,
+# GDScript) the nearest relative is used: close enough for keywords, strings and
+# comments.
 
 c            c pch
 c-header     h
 cpp          cc cpp cxx hpp hh hxx tpp ipp
 objectivec   m mm
 swift        swift
-rust         rs zig
+rust         rs
+zig          zig
 go           go
 java         java
 kotlin       kt kts
@@ -51,7 +55,10 @@ vim          vim
 
 javascript   js mjs cjs jsx
 typescript   ts cts tsx
-xml          xml xsl xslt xsd wsdl csproj storyboard xib entitlements vue svelte astro
+xml          xml xsl xslt xsd wsdl csproj storyboard xib entitlements
+vue          vue
+svelte       svelte
+astro        astro
 css          css
 scss         scss sass
 less         less
@@ -61,7 +68,8 @@ wasm         wat
 
 json         json jsonc json5 jsonl ndjson geojson webmanifest har
 yaml         yaml yml
-ini          toml ini cfg conf editorconfig tf tfvars hcl
+ini          toml ini cfg conf editorconfig
+hcl          tf tfvars hcl
 properties   properties
 nix          nix
 dockerfile   dockerfile
