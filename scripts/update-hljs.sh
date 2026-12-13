@@ -21,7 +21,7 @@ for f in package/languages/*.min.js; do
 done
 cp package/LICENSE "$ROOT/Resources/highlight.LICENSE"
 
-# Zig is not in highlight.js; this is the grammar its organisation lists for it.
+# Zig is not in highlight.js; this is a third-party grammar published on npm.
 # It predates the current scope names, so two are renamed to ones themes know:
 # without that, numbers and function names come out uncoloured.
 ZIG_VERSION=1.0.2
