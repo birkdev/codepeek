@@ -20,13 +20,16 @@ com.microsoft.csproj	import	csproj	public.source-code
 com.microsoft.f-sharp	import	fsx	public.source-code
 com.microsoft.hlsl	import	hlsl	public.source-code
 com.microsoft.ini	import	ini	public.source-code
+com.microsoft.typescript	import	tsx	public.source-code
 com.microsoft.vb-source	import	vb	public.source-code
+com.microsoft.word.wordml	other	xml	
 com.netscape.javascript-source	system	js,mjs	public.source-code
 com.rarlab.rar-archive	own	rar	public.data,public.archive
 com.sun.java-archive	system	jar	public.data,public.archive
 com.sun.java-source	system	java	public.source-code
 com.sun.web-application-archive	system	war	public.data,public.archive
 dev.nix.source	import	nix	public.source-code
+io.iina.mpeg-stream	other	ts	
 net.contentnetwork.codepeek.adoc	own	adoc	public.source-code
 net.contentnetwork.codepeek.apk	own	apk	public.data,public.archive
 net.contentnetwork.codepeek.asciidoc	own	asciidoc	public.source-code
@@ -175,7 +178,7 @@ public.swift-source	system	swift	public.source-code
 public.tar-archive	system	tar	public.data,public.archive
 public.tar-bzip2-archive	system	tbz,tbz2	public.data,public.archive
 public.toml	import	toml,cfg	public.source-code
-public.tsx	import	tsx	public.source-code
+public.tsx	other	tsx	
 public.typescript	import	cts	public.source-code
 public.unix-executable	system		
 public.xml	system	xml	public.source-code

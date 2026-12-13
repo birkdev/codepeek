@@ -11,6 +11,8 @@ import UniformTypeIdentifiers
 //           survives that app being removed
 //   own     no type at all (macOS makes up a "dyn." one, which cannot be
 //           claimed); declare one
+//   other   a second type some app declares for an extension already covered;
+//           claimed in case a file is given that one
 //
 // usage: probe-types <type id prefix> <types.tsv> <languages.txt> <archives.txt>
 
@@ -108,6 +110,20 @@ for item in wanted {
     rows[identifier, default: (kind, [], item.conformsTo)].extensions.append(item.ext)
 }
 
+// Several apps can declare different types for one extension, and which of them a
+// file ends up with is not ours to choose (nor stable: it shifts as apps come and
+// go). Claim every one of them.
+for item in wanted {
+    for type in UTType.types(tag: item.ext, tagClass: .filenameExtension, conformingTo: nil) {
+        let identifier = type.identifier
+        // Regular files only: an extension can also be tagged on a bundle type.
+        guard !identifier.hasPrefix("dyn."), !refused.contains(identifier), rows[identifier] == nil,
+              type.conforms(to: .data), !type.conforms(to: .directory) else { continue }
+        order.append(identifier)
+        rows[identifier] = ("other", [item.ext], "")
+    }
+}
+
 // Files with no extension have no type beyond these two. Claiming them only catches
 // files whose type is exactly this; anything with a more specific type is unaffected.
 for generic in ["public.data", "public.unix-executable"] {
@@ -122,4 +138,4 @@ for identifier in order.sorted() {
 }
 try output.write(toFile: args[2], atomically: true, encoding: .utf8)
 let counts = Dictionary(grouping: rows.values, by: \.kind).mapValues(\.count)
-print("\(wanted.count) extensions -> \(rows.count) types (\(counts["system"] ?? 0) system, \(counts["import"] ?? 0) import, \(counts["own"] ?? 0) own)")
+print("\(wanted.count) extensions -> \(rows.count) types (\(counts["system"] ?? 0) system, \(counts["import"] ?? 0) import, \(counts["own"] ?? 0) own, \(counts["other"] ?? 0) other)")
