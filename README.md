@@ -55,6 +55,8 @@ mdls -name kMDItemContentType <file>
 - fish and GDScript borrow the bash and Python grammars.
 - Built and tested on macOS 27.2, Apple silicon only.
 
-## Third-party code
+## Licence
 
-[highlight.js](https://github.com/highlightjs/highlight.js) (BSD 3-Clause) and [highlightjs-zig](https://notabug.org/Ash/highlightjs-zig) (MIT). Their licences are in `Resources/`. `scripts/update-hljs.sh` rebuilds the bundle from npm.
+MIT, see `LICENSE`.
+
+Third-party code: [highlight.js](https://github.com/highlightjs/highlight.js) (BSD 3-Clause) and [highlightjs-zig](https://notabug.org/Ash/highlightjs-zig) (MIT), with their licences in `Resources/`. `scripts/update-hljs.sh` rebuilds the bundle from npm.
