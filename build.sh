@@ -2,9 +2,10 @@
 # Builds CodePeek.app (host app + Quick Look extension) without an Xcode project.
 #
 #   ./build.sh            build into .build/
-#   ./build.sh install    build, copy to /Applications, register the extension
-#   ./build.sh types      re-detect file types (after editing Config/languages.txt
-#                         or Config/archives.txt this happens by itself)
+#   ./build.sh install    re-detect file types, build, copy to /Applications,
+#                         register the extension
+#   ./build.sh types      re-detect file types only (a plain build does it too
+#                         when Config/languages.txt or Config/archives.txt changed)
 #   ./build.sh render <file> <out.png> [dark|light]   render a preview to an image
 #   ./build.sh uninstall  remove the installed app
 set -euo pipefail
@@ -29,7 +30,9 @@ cd "$ROOT"
 
 probe_types() {
   mkdir -p "$BUILD"
-  $SWIFTC scripts/probe-types.swift -o "$BUILD/probe-types"
+  if [[ ! -x $BUILD/probe-types || scripts/probe-types.swift -nt $BUILD/probe-types ]]; then
+    $SWIFTC scripts/probe-types.swift -o "$BUILD/probe-types"
+  fi
   "$BUILD/probe-types" $BUNDLE_ID Config/types.tsv Config/languages.txt Config/archives.txt
 }
 
@@ -69,6 +72,14 @@ build() {
 }
 
 install() {
+  # Which type macOS gives an extension shifts as apps are installed and removed,
+  # so look again on every install and say so when something moved.
+  local before=$(cat Config/types.tsv 2>/dev/null)
+  probe_types
+  if [[ -n $before && $before != "$(cat Config/types.tsv)" ]]; then
+    print "file types changed since the last probe:"
+    diff <(print -r -- "$before") Config/types.tsv | grep '^[<>]' | sed 's/^</  gone: /; s/^>/  new:  /' || true
+  fi
   build
   rm -rf "$INSTALLED"
   ditto "$APP" "$INSTALLED"
