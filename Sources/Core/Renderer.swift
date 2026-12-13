@@ -30,8 +30,7 @@ enum Renderer {
         lock.lock()
         defer { lock.unlock() }
         if engine?.resources != resources {
-            engine = (resources, Highlighter(resources: resources),
-                      LanguageMap(contentsOf: resources.appendingPathComponent("languages.txt")))
+            engine = (resources, Highlighter(resources: resources), LanguageMap(resources: resources))
         }
         let grammar = engine?.languages.grammar(for: url, text: text)
         var highlighted = false

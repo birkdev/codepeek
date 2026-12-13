@@ -3,6 +3,7 @@ import Foundation
 /// Reads a file as text: size cap, binary check, encoding detection.
 enum SourceFile {
     static let maxBytes = 20 << 20
+    private static let sniffBytes = 8192
 
     struct Contents {
         let text: String
@@ -18,7 +19,13 @@ enum SourceFile {
     static func load(_ url: URL) throws -> Contents {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
-        var data = try handle.read(upToCount: maxBytes + 1) ?? Data()
+        // Look at the start before reading the rest: extensionless files land here
+        // whatever they are, and a multi-gigabyte binary should be turned away cheaply.
+        var data = try handle.read(upToCount: sniffBytes) ?? Data()
+        if !hasUnicodeMark(data), data.contains(0) { throw LoadError.binary }
+        if data.count == sniffBytes {
+            data.append(try handle.read(upToCount: maxBytes + 1 - sniffBytes) ?? Data())
+        }
 
         var truncatedFrom: Int?
         if data.count > maxBytes {
@@ -30,18 +37,22 @@ enum SourceFile {
         return Contents(text: try decode(data), truncatedFrom: truncatedFrom)
     }
 
-    private static func decode(_ data: Data) throws -> String {
-        // A BOM settles it. UTF-16/32 are full of zero bytes, so check before the binary test.
-        let boms: [([UInt8], String.Encoding)] = [
-            ([0xEF, 0xBB, 0xBF], .utf8),
-            ([0xFF, 0xFE, 0x00, 0x00], .utf32LittleEndian), ([0x00, 0x00, 0xFE, 0xFF], .utf32BigEndian),
-            ([0xFF, 0xFE], .utf16LittleEndian), ([0xFE, 0xFF], .utf16BigEndian),
-        ]
-        for (bom, encoding) in boms where data.starts(with: bom) {
-            if let text = String(data: data.dropFirst(bom.count), encoding: encoding) { return text }
-        }
+    /// Byte order marks. UTF-16 and UTF-32 text is full of zero bytes, so a mark is
+    /// what tells it apart from a binary file.
+    private static let marks: [([UInt8], String.Encoding)] = [
+        ([0xEF, 0xBB, 0xBF], .utf8),
+        ([0xFF, 0xFE, 0x00, 0x00], .utf32LittleEndian), ([0x00, 0x00, 0xFE, 0xFF], .utf32BigEndian),
+        ([0xFF, 0xFE], .utf16LittleEndian), ([0xFE, 0xFF], .utf16BigEndian),
+    ]
 
-        if data.prefix(8192).contains(0) { throw LoadError.binary }
+    private static func hasUnicodeMark(_ data: Data) -> Bool {
+        marks.contains { data.starts(with: $0.0) }
+    }
+
+    private static func decode(_ data: Data) throws -> String {
+        for (mark, encoding) in marks where data.starts(with: mark) {
+            if let text = String(data: data.dropFirst(mark.count), encoding: encoding) { return text }
+        }
         if let text = String(data: data, encoding: .utf8) { return text }
 
         var converted: NSString?

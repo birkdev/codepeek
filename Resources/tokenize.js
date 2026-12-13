@@ -29,3 +29,11 @@ function __tokenize(code, language) {
 }
 
 function __hasLanguage(name) { return !!hljs.getLanguage(name); }
+
+// .gitignore and its relatives: nothing in highlight.js fits, and the syntax is two rules.
+hljs.registerLanguage('ignore', function (hljs) {
+  return {
+    name: 'Ignore file',
+    contains: [hljs.COMMENT(/^\s*#/, /$/), { scope: 'keyword', match: /^!/ }]
+  };
+});

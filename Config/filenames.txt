@@ -1,0 +1,23 @@
+# Files recognised by their whole name: <grammar> <file name> [more names…]
+# Same grammars as languages.txt. These have no extension, so macOS types them as
+# plain "data"; the extension claims that type and sorts them out here. Names are
+# matched without regard to case. Anything not listed is still shown, as plain
+# text, unless it starts with a #! line naming an interpreter.
+
+dockerfile   Dockerfile Containerfile
+makefile     Makefile GNUmakefile Justfile
+ruby         Gemfile Rakefile Podfile Brewfile Vagrantfile Fastfile Guardfile
+groovy       Jenkinsfile
+python       BUILD WORKSPACE SConstruct
+nginx        nginx.conf
+apache       .htaccess
+vim          .vimrc .gvimrc
+
+bash         .zshrc .zshenv .zprofile .zlogin .zlogout .bashrc .bash_profile .bash_login
+bash         .bash_logout .bash_aliases .profile .envrc .env PKGBUILD APKBUILD
+ini          .gitconfig .gitmodules .editorconfig .npmrc .yarnrc .pypirc .flake8 Pipfile
+ini          Cargo.lock poetry.lock uv.lock
+json         .prettierrc .eslintrc .babelrc .swcrc flake.lock bun.lock Pipfile.lock
+yaml         .clang-format .clang-tidy .condarc
+ignore       .gitignore .gitattributes .dockerignore .npmignore .prettierignore .eslintignore
+ignore       .ignore .rgignore .fdignore .hgignore .stylelintignore

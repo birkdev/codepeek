@@ -114,6 +114,7 @@ public.c-plus-plus-header	system	hpp,hh,hxx,ipp
 public.c-plus-plus-source	system	cc,cpp,cxx
 public.c-source	system	c
 public.css	system	css
+public.data	system	
 public.fortran-90-source	system	f90
 public.fortran-95-source	system	f95
 public.fortran-source	system	f
@@ -140,6 +141,7 @@ public.swift-source	system	swift
 public.toml	import	toml,cfg
 public.tsx	import	tsx
 public.typescript	import	cts
+public.unix-executable	system	
 public.xml	system	xml
 public.yaml	system	yaml,yml
 public.zsh-script	system	zsh
