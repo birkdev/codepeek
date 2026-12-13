@@ -1,0 +1,90 @@
+# One line per highlight.js grammar: <grammar> <file extension> [more extensions…]
+# This is the single list of what gets previewed. The build turns it into the
+# extension's supported types, and the extension reads it to pick a grammar.
+# Add an extension, run ./build.sh install, done.
+#
+# Where highlight.js has no grammar (zig, hcl, fish, gdscript, vue/svelte) the
+# nearest relative is used: close enough for keywords, strings and comments.
+
+c            c pch
+c-header     h
+cpp          cc cpp cxx hpp hh hxx tpp ipp
+objectivec   m mm
+swift        swift
+rust         rs zig
+go           go
+java         java
+kotlin       kt kts
+scala        scala
+groovy       groovy gradle
+clojure      clj cljs edn
+csharp       cs
+fsharp       fs fsx
+vbnet        vb
+dart         dart
+nim          nim
+crystal      cr
+
+python       py pyi pyw bzl bazel gd
+ruby         rb gemspec podspec rake
+erb          erb
+perl         pl pm
+php          php
+lua          lua
+tcl          tcl
+r            r
+julia        jl
+elixir       ex exs
+erlang       erl hrl
+haskell      hs lhs
+ocaml        ml mli
+elm          elm
+lisp         el lisp
+scheme       scm rkt
+
+bash         sh bash zsh ksh command fish env
+powershell   ps1 psm1
+dos          bat cmd
+applescript  applescript
+awk          awk
+vim          vim
+
+javascript   js mjs cjs jsx
+typescript   ts cts tsx
+xml          xml xsl xslt xsd wsdl csproj storyboard xib entitlements vue svelte astro
+css          css
+scss         scss sass
+less         less
+stylus       styl
+graphql      graphql gql
+wasm         wat
+
+json         json jsonc json5 jsonl ndjson geojson webmanifest har
+yaml         yaml yml
+ini          toml ini cfg conf editorconfig tf tfvars hcl
+properties   properties
+nix          nix
+dockerfile   dockerfile
+cmake        cmake
+makefile     mk make
+nginx        nginx
+http         http
+
+sql          sql
+pgsql        psql
+protobuf     proto
+thrift       thrift
+latex        tex latex
+asciidoc     adoc asciidoc
+diff         diff patch
+
+glsl         glsl vert frag hlsl metal wgsl
+x86asm       asm
+armasm       s
+verilog      v sv
+vhdl         vhd vhdl
+delphi       pas
+fortran      f f90 f95
+ada          ada adb ads
+
+plaintext    srt ass ssa vtt lock
